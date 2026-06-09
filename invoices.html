@@ -1,0 +1,395 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الفواتير - كافيه السعداوي</title>
+
+<style>
+*{
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+margin:0;
+background:#0f0f0f;
+color:#fff;
+}
+
+.header{
+background:#151515;
+padding:15px;
+border-bottom:2px solid #d4af37;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.header h2{
+color:#d4af37;
+margin:0;
+}
+
+.back-btn{
+background:#3498db;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+color:#fff;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.back-btn:hover{
+background:#2980b9;
+transform:scale(1.02);
+}
+
+.search{
+padding:15px;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+input{
+flex:1;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#2a2a2a;
+color:#fff;
+font-size:14px;
+}
+
+input:focus{
+outline:2px solid #d4af37;
+}
+
+button{
+background:#d4af37;
+border:none;
+padding:12px 20px;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+.card{
+background:#1c1c1c;
+margin:15px;
+padding:15px;
+border-radius:12px;
+border:1px solid #333;
+transition:0.3s;
+}
+
+.card:hover{
+border-color:#d4af37;
+transform:translateY(-2px);
+}
+
+.small{
+font-size:12px;
+color:#aaa;
+margin-top:8px;
+}
+
+.actions{
+display:flex;
+gap:10px;
+margin-top:12px;
+}
+
+.actions button{
+flex:1;
+background:#3498db;
+color:#fff;
+}
+
+.delete{
+background:#e74c3c !important;
+}
+
+.delete:hover{
+background:#c0392b !important;
+}
+
+/* MODAL */
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+z-index:1000;
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:#1c1c1c;
+border-radius:16px;
+width:90%;
+max-width:500px;
+max-height:80vh;
+overflow:auto;
+padding:20px;
+border:2px solid #d4af37;
+}
+
+.modal-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #333;
+padding-bottom:12px;
+margin-bottom:15px;
+}
+
+.modal-header h3{
+color:#d4af37;
+margin:0;
+}
+
+.close-modal{
+background:#e74c3c;
+border:none;
+padding:6px 12px;
+border-radius:6px;
+cursor:pointer;
+color:#fff;
+font-weight:bold;
+}
+
+.items-table{
+width:100%;
+border-collapse:collapse;
+}
+
+.items-table th{
+background:#d4af37;
+color:#1a1a1a;
+padding:10px;
+text-align:center;
+}
+
+.items-table td{
+padding:10px;
+border-bottom:1px solid #333;
+text-align:center;
+}
+
+.total-items{
+margin-top:15px;
+padding-top:12px;
+border-top:2px solid #d4af37;
+font-size:18px;
+font-weight:bold;
+color:#2ecc71;
+text-align:center;
+}
+
+.empty{
+text-align:center;
+padding:20px;
+color:#888;
+}
+
+@media (max-width:600px){
+.actions{
+flex-direction:column;
+}
+.search{
+flex-direction:column;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h2>🧾 سجل الفواتير</h2>
+<button class="back-btn" onclick="goBack()">🔙 رجوع</button>
+</div>
+
+<div class="search">
+<input id="q" placeholder="🔍 بحث باسم الطاولة..." onkeyup="render()">
+<button onclick="render()">بحث</button>
+</div>
+
+<div id="list"></div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+<div class="modal-content">
+<div class="modal-header">
+<h3>📄 تفاصيل الفاتورة</h3>
+<button class="close-modal" onclick="closeModal()">✖</button>
+</div>
+<div id="modal-body"></div>
+</div>
+</div>
+
+<script>
+
+// التحقق من تسجيل الدخول
+if(!localStorage.getItem("isLoggedIn") || localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+function goBack(){
+    window.location.href = "tables.html";
+}
+
+let invoices = JSON.parse(localStorage.getItem("invoices")) || [];
+let tamper = JSON.parse(localStorage.getItem("tamper")) || [];
+
+function render(){
+
+let q = document.getElementById("q").value.toLowerCase();
+
+let filtered = invoices.filter(i =>
+i.tableName && i.tableName.toLowerCase().includes(q)
+);
+
+let div = document.getElementById("list");
+div.innerHTML = "";
+
+if(filtered.length === 0){
+div.innerHTML = '<div class="empty">📭 لا توجد فواتير</div>';
+return;
+}
+
+let reversed = [...filtered].reverse();
+
+reversed.forEach((i, idx)=>{
+let originalIndex = invoices.findIndex(inv => inv === i);
+
+div.innerHTML += `
+<div class="card">
+
+<div style="font-size:18px;font-weight:bold;color:#d4af37;">🪑 ${i.tableName}</div>
+
+💰 <span style="color:#2ecc71;font-size:20px;">${i.total.toLocaleString()}</span> جنيه<br>
+
+<div class="small">
+📅 ${new Date(i.date).toLocaleString('ar-EG')}
+</div>
+
+<div class="actions">
+
+<button onclick='showDetails(${originalIndex})'>📋 عرض التفاصيل</button>
+
+<button class="delete" onclick="removeInvoice(${originalIndex})">🗑 حذف</button>
+
+</div>
+
+</div>
+`;
+});
+}
+
+/* SHOW DETAILS WITH PRODUCTS */
+function showDetails(index){
+let inv = invoices[index];
+if(!inv) return;
+
+let itemsHtml = "";
+
+if(inv.items && inv.items.length > 0){
+itemsHtml = `
+<table class="items-table">
+<thead>
+<tr>
+<th>المنتج</th>
+<th>الكمية</th>
+<th>السعر</th>
+<th>الإجمالي</th>
+</tr>
+</thead>
+<tbody>
+`;
+inv.items.forEach(item => {
+itemsHtml += `
+<tr>
+<td>☕ ${item.name}</td>
+<td>${item.qty || 1}</td>
+<td>${(item.price || 0).toLocaleString()} ج.م</td>
+<td>${((item.qty || 1) * (item.price || 0)).toLocaleString()} ج.م</td>
+</tr>
+`;
+});
+itemsHtml += `
+</tbody>
+</table>
+<div class="total-items">
+💰 إجمالي الفاتورة: ${inv.total.toLocaleString()} ج.م
+</div>
+`;
+} else {
+itemsHtml = '<div class="empty">⚠️ لا توجد منتجات مسجلة في هذه الفاتورة</div>';
+}
+
+document.getElementById("modal-body").innerHTML = `
+<div style="margin-bottom:15px;">
+<p><strong>🪑 الطاولة:</strong> ${inv.tableName}</p>
+<p><strong>📅 التاريخ:</strong> ${new Date(inv.date).toLocaleString('ar-EG')}</p>
+<p><strong>🧾 رقم الفاتورة:</strong> ${inv.invoiceNumber || 'غير محدد'}</p>
+</div>
+${itemsHtml}
+`;
+
+document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display = "none";
+}
+
+/* DELETE + TAMPER LOG */
+function removeInvoice(index){
+
+if(!confirm("⚠️ حذف الفاتورة؟ لا يمكن التراجع")) return;
+
+let removed = invoices[index];
+
+if(!removed) return;
+
+tamper.push({
+action:"حذف فاتورة - طاولة: " + removed.tableName + " | المبلغ: " + removed.total,
+date:new Date().toLocaleString(),
+user: localStorage.getItem("currentUser") || "unknown"
+});
+
+invoices.splice(index,1);
+
+localStorage.setItem("invoices",JSON.stringify(invoices));
+localStorage.setItem("tamper",JSON.stringify(tamper));
+
+render();
+}
+
+// إغلاق المودال بالضغط خارج المحتوى
+window.onclick = function(event) {
+let modal = document.getElementById("modal");
+if(event.target === modal){
+closeModal();
+}
+}
+
+render();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,552 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>كافيه السعداوي - الطاولات</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial}
+
+body{
+margin:0;
+background:#0f0f0f;
+color:#fff;
+}
+
+/* HEADER */
+.header{
+background:#151515;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:2px solid #d4af37;
+}
+
+.header h2{
+margin:0;
+color:#d4af37;
+}
+
+.header div{
+display:flex;
+gap:10px;
+align-items:center;
+}
+
+/* GEAR */
+.gear{
+background:none;
+border:none;
+color:#d4af37;
+font-size:24px;
+cursor:pointer;
+}
+
+/* SETTINGS */
+.settings{
+position:fixed;
+top:0;
+right:0;
+width:320px;
+height:100%;
+background:#1c1c1c;
+padding:15px;
+display:none;
+z-index:999;
+border-left:2px solid #d4af37;
+overflow:auto;
+}
+
+.settings h3{color:#d4af37}
+
+.settings input{
+width:100%;
+padding:8px;
+border:none;
+border-radius:6px;
+margin-top:5px;
+}
+
+.settings button{
+width:100%;
+padding:8px;
+margin-top:8px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.gold{background:#d4af37}
+.blue{background:#3498db;color:#fff}
+.red{background:red;color:#fff}
+.green{background:#2ecc71;color:#fff}
+.logout-btn{background:#ff4444;color:#fff}
+
+/* ADD */
+.add{
+display:flex;
+gap:10px;
+padding:15px;
+background:#151515;
+}
+
+.add input{
+flex:1;
+padding:10px;
+border:none;
+border-radius:6px;
+}
+
+.add button{
+background:#d4af37;
+border:none;
+padding:10px;
+border-radius:6px;
+font-weight:bold;
+}
+
+/* GRID */
+.container{padding:20px}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+gap:15px;
+}
+
+/* CARD */
+.card{
+background:#1c1c1c;
+padding:15px;
+border-radius:10px;
+text-align:center;
+border:1px solid transparent;
+}
+
+.card:hover{
+border:1px solid #d4af37;
+}
+
+.card h3{
+color:#d4af37;
+cursor:pointer;
+margin:0;
+}
+
+/* BUTTONS */
+.btns{
+margin-top:10px;
+display:flex;
+flex-direction:column;
+gap:5px;
+}
+
+button{
+border:none;
+padding:6px;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.open{background:#2ecc71}
+.invoice{background:#d4af37}
+.edit{background:#3498db;color:#fff}
+.delete{background:red;color:#fff}
+
+/* OVERLAY */
+.overlay{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000000e6;
+z-index:9999;
+padding:20px;
+overflow:auto;
+}
+
+.box{
+background:#fff;
+color:#000;
+padding:20px;
+border-radius:10px;
+max-width:900px;
+margin:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+td,th{
+border:1px solid #ccc;
+padding:8px;
+text-align:center;
+}
+
+.btn{
+padding:8px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.print{background:#2ecc71;color:#fff}
+.close{background:red;color:#fff}
+
+hr{
+margin:15px 0;
+border-color:#444;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+<h2>🪑 الطاولات</h2>
+
+<div>
+
+<button onclick="openProducts()" 
+style="background:#2ecc71;border:none;padding:6px 10px;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer">
+➕ منتجات
+</button>
+
+<button class="gear" onclick="toggleSettings(event)">⚙️</button>
+
+<!-- زر تسجيل الخروج -->
+<button onclick="logout()" 
+style="background:#ff4444;border:none;padding:6px 10px;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer">
+🚪 خروج
+</button>
+
+</div>
+
+</div>
+
+<!-- SETTINGS -->
+<div class="settings" id="settings">
+
+<h3>⚙️ الإعدادات</h3>
+
+<input type="password" id="pass" placeholder="تغيير كلمة السر">
+<button class="gold" onclick="changePass()">تغيير الباسورد</button>
+
+<hr>
+
+<button class="blue" onclick="dailyReport()">📊 جرد اليوم</button>
+<button class="blue" onclick="monthlyReport()">📊 جرد الشهر</button>
+<button class="red" onclick="tamperReport()">🚨 جرد التلاعب</button>
+
+<hr>
+
+<button class="green" onclick="window.open('dashboard.html', '_blank')">📁 dashboard.html</button>
+<button class="green" onclick="window.open('invoices.html', '_blank')">📁 invoices.html</button>
+
+</div>
+
+<!-- ADD -->
+<div class="add">
+<input id="tableName" placeholder="اسم الطاولة">
+<button onclick="addTable()">➕</button>
+</div>
+
+<!-- GRID -->
+<div class="container">
+<div class="grid" id="grid"></div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay">
+<div class="box" id="box"></div>
+</div>
+
+<script>
+
+// ========== التحقق من تسجيل الدخول ==========
+if(!localStorage.getItem("isLoggedIn") || localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+// ========== تسجيل الخروج ==========
+function logout() {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("currentUser");
+    localStorage.removeItem("loginTime");
+    localStorage.removeItem("currentTable");
+    window.location.href = "login.html";
+}
+
+// ========== إغلاق الإعدادات عند الضغط برهها ==========
+document.addEventListener('click', function(event) {
+    let settings = document.getElementById("settings");
+    let gearBtn = document.querySelector(".gear");
+    
+    // لو الإعدادات مفتوحة والضغط مش على الإعدادات ولا على زر الترس
+    if(settings && settings.style.display === "block" && 
+       !settings.contains(event.target) && 
+       gearBtn && !gearBtn.contains(event.target)) {
+        settings.style.display = "none";
+    }
+});
+
+let tables=JSON.parse(localStorage.getItem("tables"))||[];
+let users=JSON.parse(localStorage.getItem("users"))||[
+    {username:"admin",password:"0000"}
+];
+let invoices=JSON.parse(localStorage.getItem("invoices"))||[];
+let tamper=JSON.parse(localStorage.getItem("tamper"))||[];
+
+/* SAVE */
+function save(){
+localStorage.setItem("tables",JSON.stringify(tables));
+localStorage.setItem("users",JSON.stringify(users));
+localStorage.setItem("invoices",JSON.stringify(invoices));
+localStorage.setItem("tamper",JSON.stringify(tamper));
+}
+
+/* OPEN PRODUCTS */
+function openProducts(){
+window.location.href = "products.html";
+}
+
+/* SETTINGS - معدلة */
+function toggleSettings(event){
+    let s=document.getElementById("settings");
+    if(s.style.display === "block"){
+        s.style.display = "none";
+    } else {
+        s.style.display = "block";
+    }
+    if(event){
+        event.stopPropagation();
+    }
+}
+
+/* ADD TABLE */
+function addTable(){
+let n=document.getElementById("tableName").value;
+if(!n)return;
+
+tables.push({id:Date.now(),name:n});
+save();
+render();
+document.getElementById("tableName").value="";
+}
+
+/* RENDER */
+function render(){
+let g=document.getElementById("grid");
+g.innerHTML="";
+
+tables.forEach((t,i)=>{
+g.innerHTML+=`
+<div class="card">
+
+<h3 onclick="openTable(${t.id})">${t.name}</h3>
+
+<div class="btns">
+
+<button class="open" onclick="openTable(${t.id})">فتح الطاولة</button>
+<button class="invoice" onclick="openTable(${t.id})">فاتورة</button>
+<button class="edit" onclick="editTable(${i})">تعديل</button>
+<button class="delete" onclick="deleteTable(${i})">حذف</button>
+
+</div>
+
+</div>`;
+});
+}
+
+/* OPEN TABLE */
+function openTable(id){
+localStorage.setItem("currentTable",id);
+window.location="pos.html";
+}
+
+/* EDIT */
+function editTable(i){
+let n=prompt("اسم الطاولة:",tables[i].name);
+if(n){
+tables[i].name=n;
+save();
+render();
+}
+}
+
+/* DELETE */
+function deleteTable(i){
+if(!confirm("حذف الطاولة؟"))return;
+tables.splice(i,1);
+save();
+render();
+}
+
+/* PASSWORD */
+function changePass(){
+let p=document.getElementById("pass").value;
+if(!p)return alert("اكتب كلمة السر");
+
+users[0].password=p;
+save();
+alert("تم تغيير الباسورد");
+document.getElementById("pass").value = "";
+}
+
+/* SHOW OVERLAY */
+function show(title,content){
+document.getElementById("overlay").style.display="block";
+document.getElementById("box").innerHTML=`
+<h2>${title}</h2>
+${content}
+<br>
+<button class="btn print" onclick="window.print()">🖨️ طباعة</button>
+<button class="btn close" onclick="closeBox()">إغلاق</button>
+`;
+}
+
+function closeBox(){
+document.getElementById("overlay").style.display="none";
+}
+
+/* REPORT - DAILY with items */
+function dailyReport(){
+let today=new Date().toLocaleDateString();
+let total=0;
+let rows="";
+
+let filteredInvoices = invoices.filter(i => 
+new Date(i.date).toLocaleDateString() == today
+);
+
+if(filteredInvoices.length === 0){
+rows="<tr><td colspan='4'>لا توجد فواتير اليوم</td></tr>";
+} else {
+filteredInvoices.forEach(inv => {
+let itemsHtml = "";
+if(inv.items){
+inv.items.forEach(item => {
+itemsHtml += `<tr style="background:#f0f0f0"><td colspan="4" style="text-align:right">
+🔹 ${item.name} × ${item.qty} = ${item.qty * item.price} ج.م
+</td></tr>`;
+});
+}
+
+rows += `
+<tr style="background:#e8e8e8">
+<td><strong>${inv.tableName}</strong></td>
+<td>${inv.itemsCount || inv.items?.length || 0}</td>
+<td><strong>${inv.total}</strong></td>
+<td>${new Date(inv.date).toLocaleTimeString() || ''}</td>
+</tr>
+${itemsHtml}
+`;
+total += inv.total;
+});
+}
+
+show("📊 جرد اليوم (تفاصيل السلع المستهلكة)",`
+<table border="1" style="width:100%;border-collapse:collapse">
+<tr style="background:#d4af37;color:#000">
+<th>الطاولة</th>
+<th>عدد الأصناف</th>
+<th>الإجمالي</th>
+<th>الوقت</th>
+</tr>
+${rows}
+</table>
+<h3>📦 إجمالي الإيرادات اليوم: ${total} ج.م</h3>
+`);
+}
+
+/* REPORT - MONTHLY with items */
+function monthlyReport(){
+let month=new Date().getMonth();
+let year=new Date().getFullYear();
+let total=0;
+let rows="";
+
+let filteredInvoices = invoices.filter(i => {
+let d=new Date(i.date);
+return d.getMonth()==month && d.getFullYear()==year;
+});
+
+if(filteredInvoices.length === 0){
+rows="<tr><td colspan='4'>لا توجد فواتير هذا الشهر</td></tr>";
+} else {
+filteredInvoices.forEach(inv => {
+let itemsHtml = "";
+if(inv.items){
+inv.items.forEach(item => {
+itemsHtml += `<tr style="background:#f0f0f0"><td colspan="4" style="text-align:right">
+🔹 ${item.name} × ${item.qty} = ${item.qty * item.price} ج.م
+</td></tr>`;
+});
+}
+
+rows += `
+<tr style="background:#e8e8e8">
+<td><strong>${inv.tableName}</strong></td>
+<td>${inv.itemsCount || inv.items?.length || 0}</td>
+<td><strong>${inv.total}</strong></td>
+<td>${new Date(inv.date).toLocaleDateString()}</td>
+</tr>
+${itemsHtml}
+`;
+total += inv.total;
+});
+}
+
+show("📊 جرد الشهر (تفاصيل السلع المستهلكة)",`
+<table border="1" style="width:100%;border-collapse:collapse">
+<tr style="background:#d4af37;color:#000">
+<th>الطاولة</th>
+<th>عدد الأصناف</th>
+<th>الإجمالي</th>
+<th>التاريخ</th>
+</tr>
+${rows}
+</table>
+<h3>📦 إجمالي إيرادات الشهر: ${total} ج.م</h3>
+`);
+}
+
+/* TAMPER REPORT */
+function tamperReport(){
+let rows="";
+
+if(tamper.length===0){
+rows="<tr><td colspan='2'>لا يوجد تلاعب</td></tr>";
+}else{
+tamper.forEach(t=>{
+rows+=`<tr><td>${t.action}</td><td>${t.date}</td></table>`;
+});
+}
+
+show("🚨 جرد التلاعب",`
+<table border="1" style="width:100%;border-collapse:collapse">
+<tr style="background:#d4af37;color:#000">
+<th>العملية</th>
+<th>التاريخ</th>
+</tr>
+${rows}
+</table>
+`);
+}
+
+render();
+
+</script>
+
+</body>
+</html>

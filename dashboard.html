@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - كافيه السعداوي</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial}
+
+body{
+margin:0;
+background:#0f0f0f;
+color:#fff;
+}
+
+.header{
+background:#151515;
+padding:15px;
+border-bottom:2px solid #d4af37;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.header h2{
+color:#d4af37;
+margin:0;
+}
+
+.back-btn{
+background:#3498db;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+color:#fff;
+font-weight:bold;
+cursor:pointer;
+font-size:14px;
+transition:0.3s;
+}
+
+.back-btn:hover{
+background:#2980b9;
+transform:scale(1.02);
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+gap:20px;
+padding:20px;
+}
+
+/* CARD */
+.card{
+background:#1c1c1c;
+padding:20px;
+border-radius:12px;
+border:1px solid #333;
+transition:0.3s;
+}
+
+.card:hover{
+border-color:#d4af37;
+transform:translateY(-2px);
+}
+
+.card h3{
+color:#d4af37;
+margin:0 0 15px 0;
+border-right:3px solid #d4af37;
+padding-right:12px;
+}
+
+/* VALUE STYLES */
+.value{
+font-size:28px;
+font-weight:bold;
+color:#2ecc71;
+margin-top:10px;
+}
+
+.small-value{
+font-size:16px;
+color:#ddd;
+margin-top:5px;
+}
+
+/* TABLE */
+.table-container{
+margin:20px;
+background:#1c1c1c;
+border-radius:12px;
+padding:20px;
+border:1px solid #333;
+}
+
+.table-container h3{
+color:#d4af37;
+margin:0 0 15px 0;
+border-right:3px solid #d4af37;
+padding-right:12px;
+}
+
+table{
+width:100%;
+color:#fff;
+border-collapse:collapse;
+}
+
+td,th{
+padding:12px 8px;
+border-bottom:1px solid #333;
+font-size:14px;
+text-align:center;
+}
+
+th{
+background:#252525;
+color:#d4af37;
+font-weight:bold;
+}
+
+tr:hover{
+background:#252525;
+}
+
+.empty-msg{
+text-align:center;
+padding:20px;
+color:#888;
+}
+
+/* TOP PRODUCTS */
+.top-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:8px 0;
+border-bottom:1px solid #333;
+}
+
+.top-name{
+font-weight:bold;
+color:#fff;
+}
+
+.top-count{
+background:#d4af37;
+color:#1a1a1a;
+padding:3px 10px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+/* RESPONSIVE */
+@media (max-width:600px){
+.grid{
+grid-template-columns:1fr;
+gap:15px;
+padding:15px;
+}
+.table-container{
+margin:15px;
+padding:15px;
+}
+.value{
+font-size:22px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h2>📊 Dashboard - كافيه السعداوي</h2>
+<button class="back-btn" onclick="goBack()">🔙 رجوع</button>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>💰 مبيعات اليوم</h3>
+<div class="value" id="today">0</div>
+<div class="small-value">جنيه</div>
+</div>
+
+<div class="card">
+<h3>📆 مبيعات الشهر</h3>
+<div class="value" id="month">0</div>
+<div class="small-value">جنيه</div>
+</div>
+
+<div class="card">
+<h3>🧾 عدد الفواتير</h3>
+<div class="value" id="count">0</div>
+<div class="small-value">فاتورة</div>
+</div>
+
+<div class="card">
+<h3>🏆 الأكثر مبيعًا</h3>
+<div id="top"></div>
+</div>
+
+</div>
+
+<div class="table-container">
+<h3>📄 آخر الفواتير</h3>
+<table>
+<thead>
+<tr>
+<th>طاولة</th>
+<th>الإجمالي</th>
+<th>التاريخ</th>
+</tr>
+</thead>
+<tbody id="last"></tbody>
+</table>
+</div>
+
+<script>
+
+// التحقق من تسجيل الدخول
+if(!localStorage.getItem("isLoggedIn") || localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+function goBack(){
+    window.location.href = "tables.html";
+}
+
+let invoices = JSON.parse(localStorage.getItem("invoices")) || [];
+
+/* TODAY */
+function getToday(){
+let today = new Date().toLocaleDateString();
+return invoices.filter(i => new Date(i.date).toLocaleDateString() === today);
+}
+
+/* MONTH */
+function getMonth(){
+let m = new Date().getMonth();
+let y = new Date().getFullYear();
+return invoices.filter(i => {
+let d = new Date(i.date);
+return d.getMonth() === m && d.getFullYear() === y;
+});
+}
+
+/* TOTAL */
+function sum(arr){
+return arr.reduce((a,b)=>a+b.total,0);
+}
+
+/* TOP PRODUCTS */
+function topProducts(){
+let cartAll = [];
+
+invoices.forEach(i=>{
+if(i.items && i.items.length){
+i.items.forEach(p=>{
+cartAll.push({name: p.name, qty: p.qty || 1});
+});
+}
+});
+
+let count = {};
+
+cartAll.forEach(p=>{
+count[p.name] = (count[p.name]||0) + p.qty;
+});
+
+let sorted = Object.entries(count).sort((a,b)=>b[1]-a[1]);
+
+return sorted.slice(0,5);
+}
+
+/* LOAD */
+function load(){
+
+let today = getToday();
+let month = getMonth();
+
+document.getElementById("today").innerHTML = sum(today).toLocaleString();
+document.getElementById("month").innerHTML = sum(month).toLocaleString();
+document.getElementById("count").innerHTML = invoices.length;
+
+/* TOP */
+let top = topProducts();
+let topHtml = "";
+
+if(top.length){
+top.forEach(t=>{
+topHtml += `
+<div class="top-item">
+<span class="top-name">☕ ${t[0]}</span>
+<span class="top-count">${t[1]} ×</span>
+</div>`;
+});
+} else {
+topHtml = '<div class="empty-msg">لا توجد بيانات</div>';
+}
+
+document.getElementById("top").innerHTML = topHtml;
+
+/* LAST */
+let lastInvoices = invoices.slice(-10).reverse();
+
+if(lastInvoices.length){
+document.getElementById("last").innerHTML = lastInvoices.map(i=>`
+<tr>
+<td>${i.tableName || "-"}</td>
+<td>${(i.total || 0).toLocaleString()} ج.م</td>
+<td>${new Date(i.date).toLocaleString('ar-EG')}</td>
+</tr>
+`).join("");
+} else {
+document.getElementById("last").innerHTML = `
+<tr>
+<td colspan="3" class="empty-msg">لا توجد فواتير بعد</td>
+</tr>`;
+}
+
+}
+
+load();
+
+</script>
+
+</body>
+</html>

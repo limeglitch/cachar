@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>إدارة المنتجات - كافيه السعداوي</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0a0a0a 0%, #0f0f0f 100%);
+    color: #e0e0e0;
+    min-height: 100vh;
+}
+
+/* أنيميشن خلفية */
+body::before {
+    content: "☕";
+    position: fixed;
+    font-size: 300px;
+    opacity: 0.02;
+    bottom: -50px;
+    left: -50px;
+    pointer-events: none;
+    animation: float 12s ease-in-out infinite;
+    z-index: 0;
+}
+
+body::after {
+    content: "🍽️";
+    position: fixed;
+    font-size: 250px;
+    opacity: 0.02;
+    top: -50px;
+    right: -50px;
+    pointer-events: none;
+    animation: float 10s ease-in-out infinite reverse;
+    z-index: 0;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(5deg); }
+}
+
+/* HEADER */
+.header {
+    background: rgba(21, 21, 21, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 15px 25px;
+    border-bottom: 2px solid #d4af37;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header h2 {
+    margin: 0;
+    color: #d4af37;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-small {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #1a1a1a;
+    padding: 5px;
+}
+
+.back-btn {
+    background: #3498db;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.back-btn:hover {
+    background: #2980b9;
+    transform: scale(1.02);
+}
+
+/* WRAPPER */
+.wrapper {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 25px;
+    padding: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ADD CARD */
+.addCard {
+    background: rgba(28, 28, 28, 0.95);
+    backdrop-filter: blur(5px);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #333;
+    height: fit-content;
+    transition: all 0.3s;
+    animation: slideInRight 0.5s ease-out;
+}
+
+.addCard:hover {
+    border-color: #d4af37;
+    transform: translateY(-3px);
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.addCard h3 {
+    color: #d4af37;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #333;
+    border-radius: 10px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+input:focus {
+    outline: none;
+    border-color: #d4af37;
+    background: #222;
+}
+
+.addBtn {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    color: #fff;
+    padding: 12px;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.addBtn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+}
+
+/* PRODUCTS SECTION */
+.products-section h3 {
+    color: #d4af37;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+/* PRODUCT CARD */
+.card {
+    background: rgba(28, 28, 28, 0.95);
+    backdrop-filter: blur(5px);
+    padding: 15px;
+    border-radius: 14px;
+    border: 1px solid #333;
+    transition: all 0.3s;
+    animation: cardPop 0.4s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #d4af37, transparent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+}
+
+.card:hover::before {
+    transform: scaleX(1);
+}
+
+.card:hover {
+    border-color: #d4af37;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.1);
+}
+
+@keyframes cardPop {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.product-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.name {
+    color: #d4af37;
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.price {
+    color: #2ecc71;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.price span {
+    color: #aaa;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+/* ACTIONS */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.actions button {
+    flex: 1;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.actions button:hover {
+    transform: scale(1.03);
+}
+
+.edit {
+    background: #3498db;
+    color: #fff;
+}
+
+.delete {
+    background: #e74c3c;
+    color: #fff;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(28, 28, 28, 0.5);
+    border-radius: 16px;
+    border: 1px dashed #444;
+}
+
+.empty-state .emoji {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.empty-state p {
+    color: #888;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d4af37;
+    border-radius: 3px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+    .wrapper {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+    
+    .header h2 {
+        font-size: 18px;
+    }
+    
+    .logo-small {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+/* تعديل زر الحذف والتعديل في نافذة المنبثقة */
+button {
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>
+        <img src="logo.png" alt="شعار الكافيه" class="logo-small" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23d4af37%22/%3E%3Ctext x=%2250%22 y=%2270%22 text-anchor=%22middle%22 fill=%22%231a1a1a%22 font-size=%2240%22 font-weight=%22bold%22%3E☕%3C/text%3E%3C/svg%3E'">
+        🍔 إدارة المنتجات
+    </h2>
+    <button class="back-btn" onclick="goBack()">🔙 رجوع</button>
+</div>
+
+<div class="wrapper">
+
+    <!-- ADD PRODUCT CARD -->
+    <div class="addCard">
+        <h3>
+            <span>➕</span> إضافة منتج جديد
+        </h3>
+        
+        <div class="input-group">
+            <label>🍽️ اسم المنتج</label>
+            <input id="name" placeholder="مثال: قهوة عربية" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <label>💰 السعر (جنيه)</label>
+            <input id="price" type="number" placeholder="مثال: 25" autocomplete="off">
+        </div>
+        
+        <button class="addBtn" onclick="addProduct()">
+            ✨ إضافة المنتج ✨
+        </button>
+    </div>
+
+    <!-- PRODUCTS LIST -->
+    <div class="products-section">
+        <h3>
+            <span>📦</span> قائمة المنتجات
+        </h3>
+        <div class="grid" id="list"></div>
+    </div>
+
+</div>
+
+<script>
+
+// التحقق من تسجيل الدخول
+if(!localStorage.getItem("isLoggedIn") || localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+function goBack(){
+    window.location.href = "tables.html";
+}
+
+let products = JSON.parse(localStorage.getItem("products")) || [];
+
+/* SAVE */
+function save(){
+    localStorage.setItem("products", JSON.stringify(products));
+}
+
+/* ADD */
+function addProduct(){
+    let name = document.getElementById("name").value.trim();
+    let price = document.getElementById("price").value.trim();
+
+    if(!name || !price){
+        alert("❌ من فضلك اكتب اسم وسعر المنتج");
+        return;
+    }
+
+    products.push({
+        id: Date.now(),
+        name: name,
+        price: Number(price)
+    });
+
+    save();
+    render();
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    
+    // تأثير بسيط
+    let btn = event.target;
+    btn.style.transform = "scale(0.98)";
+    setTimeout(() => { btn.style.transform = "scale(1)"; }, 100);
+}
+
+/* DELETE */
+function deleteProduct(i){
+    if(confirm(`⚠️ هل أنت متأكد من حذف "${products[i].name}"؟`)){
+        products.splice(i,1);
+        save();
+        render();
+    }
+}
+
+/* EDIT */
+function editProduct(i){
+    let n = prompt("✏️ تعديل اسم المنتج:", products[i].name);
+    let p = prompt("💰 تعديل السعر:", products[i].price);
+
+    if(n && n.trim()){
+        products[i].name = n.trim();
+    }
+    if(p && !isNaN(Number(p))){
+        products[i].price = Number(p);
+    }
+    
+    save();
+    render();
+}
+
+/* RENDER */
+function render(){
+    let div = document.getElementById("list");
+    div.innerHTML = "";
+
+    if(products.length === 0){
+        div.innerHTML = `
+            <div class="empty-state">
+                <div class="emoji">🍽️</div>
+                <p>لا توجد منتجات حالياً</p>
+                <p style="font-size:12px">أضف منتجك الأول من البطاقة المجاورة</p>
+            </div>
+        `;
+        return;
+    }
+
+    // أيقونات عشوائية للمنتجات
+    const icons = ["☕", "🍔", "🍕", "🥤", "🍰", "🍦", "🥗", "🍜", "🍚", "🍣"];
+    
+    products.forEach((p, i) => {
+        let randomIcon = icons[i % icons.length];
+        
+        div.innerHTML += `
+            <div class="card">
+                <div class="product-icon">${randomIcon}</div>
+                <div class="name">${p.name}</div>
+                <div class="price">${p.price.toLocaleString()} <span>جنيه</span></div>
+                <div class="actions">
+                    <button class="edit" onclick="editProduct(${i})">✏️ تعديل</button>
+                    <button class="delete" onclick="deleteProduct(${i})">🗑 حذف</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+/* INIT */
+render();
+
+</script>
+
+</body>
+</html>

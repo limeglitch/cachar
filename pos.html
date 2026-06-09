@@ -1,0 +1,588 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>POS - كافيه السعداوي</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+}
+
+/* HEADER */
+.header {
+    background: #111;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #d4af37;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #1a1a1a;
+    padding: 5px;
+}
+
+.header h2 {
+    color: #d4af37;
+    margin: 0;
+    font-size: 20px;
+}
+
+.header .left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* BUTTONS */
+.btn {
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #fff;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    transform: scale(1.02);
+}
+
+.back {
+    background: #2c3e50;
+}
+
+.back:hover {
+    background: #1a2a3a;
+}
+
+/* MAIN CONTAINER */
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: calc(100vh - 70px);
+    gap: 1px;
+    background: #1a1a1a;
+}
+
+/* PRODUCTS SECTION */
+.products {
+    background: #0f0f0f;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.section-title {
+    color: #d4af37;
+    font-size: 22px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.product {
+    background: #1a1a1a;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+    border: 1px solid #2a2a2a;
+}
+
+.product:hover {
+    border-color: #d4af37;
+    transform: translateX(-5px);
+    background: #1e1e1e;
+}
+
+.product-name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.product-price {
+    color: #2ecc71;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.product button {
+    background: #2ecc71;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #1a1a1a;
+    transition: all 0.2s;
+}
+
+.product button:hover {
+    background: #27ae60;
+    transform: scale(1.05);
+}
+
+/* CART SECTION */
+.cart {
+    background: #0f0f0f;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.item {
+    background: #1a1a1a;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #2a2a2a;
+    transition: all 0.2s;
+}
+
+.item:hover {
+    border-color: #d4af37;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: #d4af37;
+}
+
+.item-price {
+    font-size: 14px;
+    color: #2ecc71;
+}
+
+.controls button {
+    margin: 2px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.controls button:hover {
+    transform: scale(1.05);
+}
+
+.plus {
+    background: #2ecc71;
+    color: #1a1a1a;
+}
+
+.minus {
+    background: #f39c12;
+    color: #1a1a1a;
+}
+
+.remove {
+    background: #e74c3c;
+    color: #fff;
+}
+
+/* FOOTER */
+.footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #111;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 2px solid #d4af37;
+}
+
+.total-label {
+    font-size: 18px;
+    color: #aaa;
+}
+
+.total-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2ecc71;
+}
+
+.footer button {
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.footer button:hover {
+    transform: scale(1.02);
+}
+
+.invoice-btn {
+    background: #d4af37;
+    color: #1a1a1a;
+    margin-right: 10px;
+}
+
+.close-btn {
+    background: #e74c3c;
+    color: #fff;
+}
+
+.empty-cart {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d4af37;
+    border-radius: 3px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+    .container {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    
+    .products, .cart {
+        min-height: 300px;
+    }
+    
+    .footer {
+        position: relative;
+        margin-top: 20px;
+    }
+    
+    .total-value {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="left">
+        <div class="logo-area">
+            <img src="logo.png" alt="شعار الكافيه" class="logo-img" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23d4af37%22/%3E%3Ctext x=%2250%22 y=%2270%22 text-anchor=%22middle%22 fill=%22%231a1a1a%22 font-size=%2240%22 font-weight=%22bold%22%3E☕%3C/text%3E%3C/svg%3E'">
+            <h2>🍽️ كافيه السعداوي</h2>
+        </div>
+    </div>
+    <button class="btn back" onclick="goBack()">🔙 رجوع</button>
+</div>
+
+<!-- BODY -->
+<div class="container">
+    <div class="products">
+        <div class="section-title">
+            <span>🍔</span> المنتجات
+        </div>
+        <div id="products"></div>
+    </div>
+
+    <div class="cart">
+        <div class="section-title">
+            <span>🧾</span> الطلب الحالي
+        </div>
+        <div id="cart"></div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    <div>
+        <span class="total-label">💰 الإجمالي:</span>
+        <span class="total-value" id="total">0</span>
+        <span class="total-label">جنيه</span>
+    </div>
+    <div>
+        <button class="invoice-btn" onclick="makeInvoice()">🧾 فاتورة</button>
+        <button class="close-btn" onclick="closeTable()">❌ إغلاق الطاولة</button>
+    </div>
+</div>
+
+<script>
+
+// التحقق من تسجيل الدخول
+if(!localStorage.getItem("isLoggedIn") || localStorage.getItem("isLoggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+function goBack(){
+    window.location.href = "tables.html";
+}
+
+let tableId = localStorage.getItem("currentTable");
+if(!tableId){
+    alert("❌ الرجاء اختيار طاولة أولاً");
+    window.location = "tables.html";
+}
+
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let tables = JSON.parse(localStorage.getItem("tables")) || [];
+let invoices = JSON.parse(localStorage.getItem("invoices")) || [];
+let cart = JSON.parse(localStorage.getItem("cart_" + tableId)) || [];
+
+function saveCart(){
+    localStorage.setItem("cart_" + tableId, JSON.stringify(cart));
+}
+
+/* LOAD PRODUCTS */
+function loadProducts(){
+    products = JSON.parse(localStorage.getItem("products")) || [];
+    renderProducts();
+}
+
+setInterval(loadProducts, 2000);
+
+/* PRODUCTS */
+function renderProducts(){
+    let div = document.getElementById("products");
+    div.innerHTML = "";
+
+    if(products.length === 0){
+        div.innerHTML = '<div class="empty-cart">📭 لا توجد منتجات، أضف منتجات من صفحة المنتجات</div>';
+        return;
+    }
+
+    products.forEach(p => {
+        div.innerHTML += `
+            <div class="product">
+                <div>
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">💰 ${p.price} جنيه</div>
+                </div>
+                <button onclick="add(${p.id})">➕ إضافة</button>
+            </div>
+        `;
+    });
+}
+
+/* ADD TO CART */
+function add(id){
+    let p = products.find(x => x.id == id);
+    if(!p) return;
+
+    let item = cart.find(c => c.id == id);
+
+    if(item){
+        item.qty++;
+    } else {
+        cart.push({...p, qty: 1});
+    }
+
+    saveCart();
+    renderCart();
+}
+
+/* RENDER CART */
+function renderCart(){
+    let div = document.getElementById("cart");
+    div.innerHTML = "";
+    let total = 0;
+
+    if(cart.length === 0){
+        div.innerHTML = '<div class="empty-cart">🛒 السلة فارغة، أضف بعض المنتجات</div>';
+        document.getElementById("total").innerText = "0";
+        return;
+    }
+
+    cart.forEach((c, i) => {
+        let lineTotal = c.qty * c.price;
+        total += lineTotal;
+
+        div.innerHTML += `
+            <div class="item">
+                <div>
+                    <div class="item-name">${c.name}</div>
+                    <div class="item-price">${lineTotal} جنيه</div>
+                </div>
+                <div class="controls">
+                    <button class="plus" onclick="plus(${i})">+</button>
+                    <button class="minus" onclick="minus(${i})">-</button>
+                    <button class="remove" onclick="removeItem(${i})">🗑</button>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function plus(i){
+    cart[i].qty++;
+    saveCart();
+    renderCart();
+}
+
+function minus(i){
+    cart[i].qty--;
+    if(cart[i].qty <= 0) cart.splice(i, 1);
+    saveCart();
+    renderCart();
+}
+
+function removeItem(i){
+    cart.splice(i, 1);
+    saveCart();
+    renderCart();
+}
+
+/* INVOICE */
+function makeInvoice(){
+    if(cart.length === 0){
+        alert("⚠️ السلة فارغة، أضف منتجات أولاً");
+        return;
+    }
+
+    let table = tables.find(t => t.id == tableId);
+    let total = 0;
+    let itemsCount = 0;
+    let invoiceNumber = "INV-" + Math.floor(Math.random() * 999999);
+    let rows = "";
+
+    cart.forEach(item => {
+        let lineTotal = item.qty * item.price;
+        total += lineTotal;
+        itemsCount += item.qty;
+        rows += `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.qty}</td>
+                <td>${item.price}</td>
+                <td>${lineTotal}</td>
+            </tr>
+        `;
+    });
+
+    invoices.push({
+        invoiceNumber,
+        tableId,
+        tableName: table?.name || "",
+        total,
+        itemsCount,
+        date: new Date().toISOString(),
+        items: [...cart]
+    });
+
+    localStorage.setItem("invoices", JSON.stringify(invoices));
+
+    let win = window.open("", "_blank");
+    win.document.write(`
+        <!DOCTYPE html>
+        <html lang="ar">
+        <head>
+            <meta charset="UTF-8">
+            <title>فاتورة - كافيه السعداوي</title>
+            <style>
+                *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+                body{background:#f0f0f0;padding:20px}
+                .invoice{max-width:700px;margin:auto;background:#fff;padding:25px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,0.1)}
+                .header{text-align:center;border-bottom:2px dashed #d4af37;padding-bottom:15px;margin-bottom:15px}
+                .logo{font-size:28px;font-weight:bold;color:#d4af37}
+                .info{text-align:center;margin:15px 0;line-height:1.8;color:#555}
+                table{width:100%;border-collapse:collapse;margin:15px 0}
+                th{background:#d4af37;padding:12px;color:#1a1a1a}
+                td{padding:10px;border-bottom:1px solid #ddd;text-align:center}
+                .total{text-align:center;font-size:24px;font-weight:bold;color:#2ecc71;margin:20px 0}
+                .printBtn{display:block;margin:20px auto;background:#2ecc71;color:#fff;border:none;padding:12px 24px;border-radius:10px;cursor:pointer;font-size:16px}
+                .footer{text-align:center;margin-top:20px;color:#999;font-size:12px}
+                @media print{.printBtn{display:none}}
+            </style>
+        </head>
+        <body>
+            <div class="invoice">
+                <div class="header">
+                    <div class="logo">☕ كافيه السعداوي</div>
+                </div>
+                <div class="info">
+                    🧾 رقم الفاتورة: <b>${invoiceNumber}</b><br>
+                    🪑 الطاولة: <b>${table?.name || ""}</b><br>
+                    📅 التاريخ: <b>${new Date().toLocaleString('ar-EG')}</b>
+                </div>
+                <table>
+                    <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <div class="total">💰 الإجمالي النهائي: ${total} جنيه</div>
+                <button class="printBtn" onclick="window.print()">🖨️ طباعة الفاتورة</button>
+                <div class="footer">شكراً لزيارتكم ❤️</div>
+            </div>
+        </body>
+        </html>
+    `);
+    win.document.close();
+
+    // تفريغ السلة بعد الفاتورة
+    cart = [];
+    saveCart();
+    renderCart();
+}
+
+/* CLOSE TABLE */
+function closeTable(){
+    if(cart.length > 0 && !confirm("⚠️ هل أنت متأكد؟ سيتم فقدان الطلبات الحالية")){
+        return;
+    }
+    cart = [];
+    saveCart();
+    renderCart();
+    alert("✅ تم إغلاق الطاولة");
+}
+
+/* INIT */
+loadProducts();
+renderCart();
+</script>
+
+</body>
+</html>
